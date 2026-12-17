@@ -1,4 +1,4 @@
-module github.com/tylergallant/advent-of-code
+module github.com/tylergallant/aoc
 
 go 1.27.4
 

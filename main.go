@@ -2,7 +2,7 @@ package main
 
 import (
 	"github.com/alecthomas/kong"
-	"github.com/tylergallant/advent-of-code/cli"
+	"github.com/tylergallant/aoc/cli"
 	"strconv"
 )
 
