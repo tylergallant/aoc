@@ -18,11 +18,13 @@ func ArgParseConfigError(originalError error) error {
 }
 
 type CLI struct {
-	Year     int         `short:"y" default:"${year}" help:"Advent of Code year."`
-	Day      int         `short:"d" default:"${day}" help:"Puzzle day (defaults to today in Dec)"`
-	Lang     string      `short:"l" enum:"${langs}" default:"go" help:"The language to generate the scaffold in. Supported languages are: ${langs}"`
-	Solve    SolveCmd    `cmd:"" default:"withargs" help:"Run the solution for a specific day."`
-	Scaffold ScaffoldCmd `cmd:"" help:"Generate boilerplate files and download input for a day."`
+	Config        kong.ConfigFlag `help:"Path to config file."`
+	SessionCookie string          `short:"c" env:"AOC_SESSION_COOKIE" json:"sessionCookie" required:"" help:"Advent of Code Session Cookie, used to fetch inputs"`
+	Year          int             `short:"y" default:"${year}" help:"Advent of Code year."`
+	Day           int             `short:"d" default:"${day}" help:"Puzzle day (defaults to today in Dec)"`
+	Lang          string          `short:"l" enum:"${langs}" default:"go" help:"The language to generate the scaffold in. Supported languages are: ${langs}"`
+	Solve         SolveCmd        `cmd:"" default:"withargs" help:"Run the solution for a specific day."`
+	Scaffold      ScaffoldCmd     `cmd:"" help:"Generate boilerplate files and download input for a day."`
 }
 
 func DefaultConfig(now time.Time) CLI {
@@ -41,6 +43,12 @@ func ArgParser(cli *CLI) (*kong.Kong, error) {
 		cli,
 		kong.Name("aoc"),
 		kong.Description("Advent of Code CLI runner and scaffolder."),
+		kong.Configuration(
+			kong.JSON,
+			"/etc/aoc/config.json",
+			"~/.aoc/config.json",
+			"./config.json",
+		),
 		// Make sure the defaults are handled correctly for Kong
 		kong.Vars{
 			"year":  strconv.Itoa(cli.Year),

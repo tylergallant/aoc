@@ -50,6 +50,7 @@ func ScaffoldGo(vars ScaffoldVars) error {
 	if err != nil {
 		return scaffoldError(err)
 	}
+	defer f.Close()
 
 	if err = t.Execute(f, &vars); err != nil {
 		return scaffoldError(err)
