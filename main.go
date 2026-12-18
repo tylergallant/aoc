@@ -1,22 +1,24 @@
 package main
 
 import (
-	"github.com/alecthomas/kong"
 	"github.com/tylergallant/aoc/cli"
-	"strconv"
+	"github.com/tylergallant/aoc/langs"
+	_ "github.com/tylergallant/aoc/solutions/go"
+	"os"
+	"time"
 )
 
 func main() {
-	cli := *cli.DefaultConfig()
-	ctx := kong.Parse(
-		&cli,
-		kong.Name("aoc"),
-		kong.Description("Advent of Code CLI runner and scaffolder."),
-		kong.Vars{
-			"year": strconv.Itoa(cli.Year),
-			"day":  strconv.Itoa(cli.Day),
-		},
-	)
-	err := ctx.Run(&cli)
+	ctx, cli, err := cli.ParseArgs(os.Args[1:], time.Now())
+	if err != nil {
+		panic(err)
+	}
+
+	lang, err := langs.GetLangByName(cli.Lang)
+	if err != nil {
+		panic(err)
+	}
+
+	err = ctx.Run(cli, *lang)
 	ctx.FatalIfErrorf(err)
 }
